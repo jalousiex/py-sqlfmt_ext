@@ -103,7 +103,8 @@
 8. `_create_guard` + `_flatten_identifier_lists`（边界 = `with`/`select`/`values` 中最先者）
 9. `_trim_clause_tail`（U15，**必须在 `_walk` 之后**）
 10. `_wrap_create_table_calls`（U13）
-11. `_extend_adjacent_lists` + `_normalize_adjacent_lists`（按**活下标**重扫并回）
+11. `_extend_adjacent_lists` + `_normalize_adjacent_lists`（按**活下标**重扫并回；合并后须继续检查
+    当前列表，连续三段以上的注释续接列表才能全部并回）
 12. `_attach_over_to_functions`（U14 **第二次**，**最后一步**；`_normalize_adjacent_lists` 并回后
     才凑齐「`Function` + 注释 + `Over`」的 `nested/sqltest3_s01` 靠这一次）
 

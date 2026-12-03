@@ -492,7 +492,7 @@ def _extend_adjacent_lists(tlist):
                 tk.parent = token
             token.tokens.extend(subtokens)
             _refresh_values(tlist)
-            idx += 1
+            # 合并后仍可能紧跟另一段续接列表，继续检查当前列表。
             continue
 
         # 形态 B：本层「, + 真实项」还没并进左边的列表

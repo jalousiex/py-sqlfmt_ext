@@ -12,7 +12,7 @@ uv run pytest -q
 
 | 项 | 值 |
 |---|---|
-| 当前门槛 | **`296 passed`（0 failed / 0 xfailed）** |
+| 当前门槛 | **`303 passed`（0 failed / 0 xfailed）** |
 | 收敛门禁 `KNOWN_DIVERGENT` | **已清空**（S10 收口），别新增无原因的 xfail |
 | 唯一测试套件 | `tests/`（迁移期的 `tests_migration/` 随旧 fork 在 S7 删除） |
 
@@ -67,6 +67,7 @@ uv tool install --force --reinstall "<wheel>"  # 部署：隔离 tool 环境，�
 | **S18** | `over` 前夹注释时的分组时序：U14 提前到 `_walk` 之前（列表不再被切成两张、`over` 不再被顶到远列） | 276 passed | ✅ |
 | **S19** | 字符串字面量里的转义反斜杠：官方正则缺「反斜杠 + 反斜杠」这一支 → 字符串不闭合并吞掉后续整段 SQL（U17，分词层修正） | 291 passed | ✅ |
 | **S20** | 超长语句越过官方 `MAX_GROUPING_TOKENS`（10000）：按语句临时抬闸门（锁内、退出还原、10 万 token 硬上限）+ 空白并段；`SQLParseError` 逐条「原样保留 + WARN」，CLI 文件级兜底不抛 traceback | 296 passed | ✅ |
+| **S21** | 连续窗口注释：连续续接列表逐一合并，避免窗口函数错列 | 303 passed | ✅ |
 
 **E1（工程化）不涉及格式化逻辑**，门槛与 S16 相同（`269 passed`）；它换的是入口与打包形态：
 命令入口为 `sqlfmt_ext`（`sqlfmt_ext/cli.py:main`，`python -m sqlfmt_ext.cli` 等价），双环境模型是

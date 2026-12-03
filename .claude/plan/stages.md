@@ -10,17 +10,15 @@
 
 ## §9 断点卡
 
-> 落盘时间：2026-11-03（S20 收工刷新）。
-> **S1–S7、S9、S10、S10-b、S8-a~d、S11–S19、E1、E2、S20 全部完成**，门槛与 `KNOWN_DIVERGENT` 现状见 `status.md §3`。
+> 落盘时间：2026-12-03（S21（连续窗口注释）收工刷新）。
+> **S1–S7、S9、S10、S10-b、S8-a~d、S11–S21、E1、E2 全部完成**，门槛与 `KNOWN_DIVERGENT` 现状见 `status.md §3`。
 
 **方言优先级（用户口径，2026-09-13 定）**：**Doris / SelectDB 最优先 → 其次 MySQL →
 Oracle / SQL Server 暂缓不做**。S8-a~d 至此全部收：Doris/SelectDB 与 MySQL 已适配；
 SQL Server（S8-c）已完成并保留（不回退、也不再往前推）；Oracle 未开工。
 
-**下一步开工点（2026-11-03，S20 收工刷新）**：**无** —— S20（超长语句越过官方
-`MAX_GROUPING_TOKENS`，用户实测 traceback）已收，卡见本文件 §9.24。
-**当前无「必须做」的缺口**：剩下的都是**登记在案的已知边界 / 事实**（都不影响现有 fixture，各自需先开
-新阶段卡再动手），清单见 `status.md §3.5`（其中第 9–12 条是 E2 登记的 uv 类事实）；写卡前请先做下面这条巡检。
+**下一步开工点（2026-12-03）**：无。S21（连续窗口注释）已收；已知边界见 `status.md §3.5`，
+需要处理时先开新阶段卡。
 
 **巡检结论（2026-09-13，S16 期间做的一轮）**：拿一段真实风格的 Doris 建表 + CTE/窗口/`case`/`having`
 查询跑过，输出与既有 fixture 口径**逐项一致**，没有发现新缺口。两处「看着不齐」的形态是**既定口径**，
@@ -701,3 +699,23 @@ sqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).
 
 **回退方式**：`git revert` 单个提交（`grouping.py` 的 `group` 拆分与 `_relaxed_token_limit`、
 `stack.py` 的 `_format_batch`、`cli.py` 的兜底、`tests/test_sqlfmt_oversize.py`）。
+
+## §9.25 S21 连续窗口注释
+
+**缺口**：用户 SQL 中三个 `--` 注释间隔的窗口函数，第二个 `over` 与后续字段被推到远列。
+
+**原因**：官方分组将字段拆成多张续接列表；`_extend_adjacent_lists` 合并一张后递增下标，
+跳过了紧随其后的另一张列表。U14 最后一次补包时它们仍不在同一层，无法组成完整表达式。
+
+**改动**：`sqlfmt_ext/grouping.py` 合并续接列表后继续检查当前列表；新增用户原句 fixture 和
+3、8 个连续窗口函数的回归测试。
+
+**结果**：修复前 3 / 8 项用例都只有 2 项在标准列；修复后全部字段及 `over` 均在标准缩进。
+用户原句与压平输入结果一致，重复格式化不变，既有 fixture 不变。
+
+**验收**：`uv run python -m pytest -q` 通过，数字见 `status.md §3.1`；本机
+`uv run pytest -q` 的 pytest 启动器报 trampoline 路径错误，改用同一环境的模块入口。
+
+**残留**：既有隐式别名与块注释边界不在本阶段范围，见 `status.md §3.5`。
+**下一步**：见 §9 断点卡。
+**回退方式**：`git revert` 本阶段提交。

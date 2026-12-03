@@ -1,7 +1,7 @@
 import pytest
 
 from sqlfmt_ext import format_sql, format_statements
-from tests.sqlfmt_test_helpers import format_with_entry_defaults
+from tests.sqlfmt_test_helpers import flatten_whitespace, format_with_entry_defaults
 
 
 @pytest.mark.parametrize(
@@ -154,3 +154,17 @@ def test_standalone_at_lines_are_preserved(formatter):
         "  from u"
     )
     assert formatter(source) == expected
+
+
+@pytest.mark.parametrize("count", [3, 8])
+def test_consecutive_window_functions_with_comments(count):
+    source = "select a, " + ", ".join(
+        f"first_value(v{i}) --\n over(partition by b, c order by d) as z{i}"
+        for i in range(count)
+    ) + " from t"
+    result = format_with_entry_defaults(source)
+    lines = result.splitlines()
+    assert sum(line.startswith("       first_value") for line in lines) == count
+    assert sum(line.startswith("             over(") for line in lines) == count
+    assert format_with_entry_defaults(result) == result
+    assert format_with_entry_defaults(flatten_whitespace(source)) == result
