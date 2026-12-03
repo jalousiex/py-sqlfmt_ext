@@ -18,54 +18,28 @@
 
 ## 📦 安装与部署
 
-本项目统一使用现代 Python 包管理工具 [uv](https://github.com/astral-sh/uv) 进行环境与部署管理。
-
-### 1. 作为全局 CLI 工具安装（推荐）
-
-打包出 wheel 后安装到全局隔离环境，命令行随时可用：
+### 1. 从 PyPI 安装（推荐，联网机器）
 
 ```powershell
-# 安装到全局隔离 tool 环境（源码直装：不依赖 wheel 文件名 / 版本号）
-uv tool install .
+# 全局 CLI 工具：装到独立隔离环境，命令行直接可用
+uv tool install sqlfmt_ext
 
-# 改了仓库源码后必须重装（同版本不带 --reinstall 只会重写 exe、不重装包）
-uv tool install --force --reinstall .
+# 升级到新版本
+uv tool upgrade sqlfmt_ext
 
-# 构建打包（分发用；产物在 <运行位置>/output/wheels/，其中 wheelhouse/ 是**共享池**、
-# 主包与依赖 whl 平铺共存、不按版本分子目录；从仓库根跑即 output/wheels/...）
-uv run python scripts/build_package.py
-
-# 拿到 whl 后安装：自动取最新产物，不用手改版本号
-uv tool install --force --reinstall (Get-ChildItem output\wheels\wheelhouse -Filter sqlfmt_ext-*.whl | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+# 或用 pip 装到当前环境
+python -m pip install sqlfmt_ext
 ```
 
-安装完成后，命令行可以直接调用 `sqlfmt_ext`（自动写入用户 PATH 环境变量）。
+作为第三方库引入项目（Python API 用法见下文）：
 
-> **tool 环境是独立拷贝**：改仓库源码对已装好的全局工具**没有影响**（开发用 `.venv` 是可编辑安装，
-> 才即时生效）。所以 `pytest` 绿不代表命令行已是新逻辑 —— 每次改完 `sqlfmt_ext/` 都要重装；
-> 有下游机器还要重新打包 wheel / 离线 ZIP 再分发。判据与命令见根 `AGENTS.md`「改完必带的交付提示」。
->
-> **版本号只有一个真身**：`pyproject.toml` 的 `version`（构建进 wheel 元数据）。
-> `sqlfmt_ext.__version__` 是运行期从元数据读回来的、**不手写**；`build_package.py <新版本>`
-> 只改 `pyproject.toml`，改完记得 `uv lock` 让 `uv.lock` 跟上。上面两条安装命令都不含版本号，
-> 所以升版本不必改文档。
-
-### 2. 作为项目本地开发环境
-
-在克隆仓库后，一键建环境并同步依赖：
-
-```powershell
-# 初始化并同步本地 3.11 开发环境（.venv）
-uv sync
-
-# 检出即复现（要求与 uv.lock 严格一致）
-uv sync --frozen
-
-# 在其它项目中安装源码联动版本
-uv tool install --editable ./path-to-project
+```bash
+uv add sqlfmt_ext
 ```
 
-### 3. 断网机器离线安装
+安装完成后，命令行可以直接调用 `sqlfmt_ext`（`uv tool install` 自动写入用户 PATH 环境变量）。
+
+### 2. 断网机器离线安装
 
 打包产物是纯 Python 的 `py3-none-any` wheel，Windows / Linux / 架构通用，唯一硬性要求是
 目标机 **Python ≥ 3.10**（sqlparse 0.6.0 的 Requires-Python 下限）。
@@ -118,6 +92,33 @@ python -m sqlfmt_ext --help
 
 > 路径 B 没有 `sqlfmt_ext` 命令（入口点由 pip 注册），统一走 `python -m sqlfmt_ext`；
 > [sqlfmt_ext/__main__.py](./sqlfmt_ext/__main__.py) 与 console script 共享同一份 CLI 实现，行为一致。
+
+### 3. 源码安装（开发者）
+
+本仓库统一使用 [uv](https://github.com/astral-sh/uv) 进行环境与依赖管理。
+
+```powershell
+# 初始化并同步本地 3.11 开发环境（.venv）
+uv sync
+
+# 检出即复现（要求与 uv.lock 严格一致）
+uv sync --frozen
+
+# 源码直装为全局 CLI 工具（不依赖 wheel 文件名 / 版本号）
+uv tool install .
+
+# 改了仓库源码后必须重装（同版本不带 --reinstall 只会重写 exe、不重装包）
+uv tool install --force --reinstall .
+```
+
+> **tool 环境是独立拷贝**：改仓库源码对已装好的全局工具**没有影响**（开发用 `.venv` 是可编辑安装，
+> 才即时生效）。所以 `pytest` 绿不代表命令行已是新逻辑 —— 每次改完 `sqlfmt_ext/` 都要重装；
+> 有下游机器还要重新打包 wheel / 离线 ZIP 再分发。判据与命令见根 `AGENTS.md`「改完必带的交付提示」。
+>
+> **版本号只有一个真身**：`pyproject.toml` 的 `version`（构建进 wheel 元数据）。
+> `sqlfmt_ext.__version__` 是运行期从元数据读回来的、**不手写**；`build_package.py <新版本>`
+> 只改 `pyproject.toml`，改完记得 `uv lock` 让 `uv.lock` 跟上。上面两条安装命令都不含版本号，
+> 所以升版本不必改文档。
 
 ---
 

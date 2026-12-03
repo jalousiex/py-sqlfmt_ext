@@ -16,6 +16,10 @@ classifiers = [
 ]
 dependencies = ["sqlparse>=0.6,<0.7"]
 
+[project.urls]
+Homepage = "https://github.com/jalousiex/py-sqlfmt_ext"
+Repository = "https://github.com/jalousiex/py-sqlfmt_ext"
+
 [project.scripts]
 sqlfmt_ext = "sqlfmt_ext.cli:main"
 
