@@ -70,7 +70,7 @@ uv tool install --editable ./path-to-project
 打包产物是纯 Python 的 `py3-none-any` wheel，Windows / Linux / 架构通用，唯一硬性要求是
 目标机 **Python ≥ 3.10**（sqlparse 0.6.0 的 Requires-Python 下限）。
 
-`scripts/build_package.py --with-deps` 产出的离线 zip（如 `sqlfmt_ext-0.1.1-py3-none-any.zip`，
+`scripts/build_package.py --with-deps` 产出的离线 zip（如 `sqlfmt_ext-0.1.2-py3-none-any.zip`，
 从仓库根跑时落在 `output/wheels/`）内含主包与依赖两个 wheel，两条安装路径任选：
 
 VS Code 里 `Ctrl+Shift+B` 跑默认任务「**打包：离线 ZIP（主包+依赖，可选升版本）**」即出这个 zip
@@ -82,7 +82,7 @@ VS Code 里 `Ctrl+Shift+B` 跑默认任务「**打包：离线 ZIP（主包+依�
 
 ```powershell
 # Windows
-Expand-Archive -Path sqlfmt_ext-0.1.1-py3-none-any.zip -DestinationPath sqlfmt_wheels
+Expand-Archive -Path sqlfmt_ext-0.1.2-py3-none-any.zip -DestinationPath sqlfmt_wheels
 # python
 python -m pip install sqlfmt_ext --no-index --find-links sqlfmt_wheels
 # uv
@@ -92,7 +92,7 @@ sqlfmt_ext --help
 
 ```bash
 # Linux
-mkdir -p ~/sqlfmt_wheels && unzip -o sqlfmt_ext-0.1.1-py3-none-any.zip -d ~/sqlfmt_wheels
+mkdir -p ~/sqlfmt_wheels && unzip -o sqlfmt_ext-0.1.2-py3-none-any.zip -d ~/sqlfmt_wheels
 python3 -m pip install sqlfmt_ext --no-index --find-links ~/sqlfmt_wheels
 sqlfmt_ext --help
 ```
@@ -105,13 +105,13 @@ wheel 本质是 zip，纯 Python 包可直接解包进环境，不经过 pip：
 
 ```powershell
 # Windows：解包进当前解释器的 site-packages（语义等同 pip 安装）
-python -c "import zipfile,site; [zipfile.ZipFile(f).extractall(site.getsitepackages()[0]) for f in ['sqlfmt_ext-0.1.1-py3-none-any.whl','sqlparse-0.6.0-py3-none-any.whl']]"
+python -c "import zipfile,site; [zipfile.ZipFile(f).extractall(site.getsitepackages()[0]) for f in ['sqlfmt_ext-0.1.2-py3-none-any.whl','sqlparse-0.6.0-py3-none-any.whl']]"
 py -m sqlfmt_ext --help
 ```
 
 ```bash
 # Linux：解包到任意目录后用 PYTHONPATH 指过去（解 zip 即等于解了两个 wheel）
-mkdir -p ~/sqlfmt_ext && unzip -o sqlfmt_ext-0.1.1-py3-none-any.zip -d ~/sqlfmt_ext
+mkdir -p ~/sqlfmt_ext && unzip -o sqlfmt_ext-0.1.2-py3-none-any.zip -d ~/sqlfmt_ext
 export PYTHONPATH=~/sqlfmt_ext
 python -m sqlfmt_ext --help
 ```
